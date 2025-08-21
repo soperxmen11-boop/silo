@@ -77,6 +77,11 @@
 @media (max-width:600px){ .brand-buddy{ width:58px; height:58px; right:10px; bottom:10px; } }
 </style>
 
+
+<style>
+.brand-buddy{ z-index: 5000 !important; }
+</style>
+
 </head>
 <body id="appRoot">
 
@@ -353,6 +358,41 @@ document.addEventListener("DOMContentLoaded", ()=>{
 <button id="brandBuddy" class="brand-buddy spin" aria-label="Colorinka">
   <img src="assets/icons/colorinka-icon-192.png" alt="Colorinka"/>
 </button>
+
+
+<script>
+// Remove any legacy corner emoji bubble that overlaps bottom-right
+(function(){
+  function isCorner(el){
+    const s = getComputedStyle(el);
+    const fixed = s.position === 'fixed';
+    const atCorner = (parseInt(s.right) <= 24 || s.right.includes('px')) &&
+                     (parseInt(s.bottom) <= 24 || s.bottom.includes('px'));
+    const size = Math.max(el.offsetWidth, el.offsetHeight);
+    return fixed && atCorner && size >= 40 && size <= 140;
+  }
+  function looksLikeEmoji(el){
+    const txt = (el.textContent||'').trim();
+    return /[\u{1F300}-\u{1FAFF}]/u.test(txt);
+  }
+  function isOurBuddy(el){
+    return el.id === 'brandBuddy' || el.closest('#brandBuddy');
+  }
+  const all = Array.from(document.body.querySelectorAll('*'));
+  all.forEach(el=>{
+    try{
+      if(isOurBuddy(el)) return;
+      if(isCorner(el) && looksLikeEmoji(el)){
+        el.remove();
+      }
+    }catch(e){}
+  });
+  // also kill elements with title/aria that hint it's a buddy/emoji
+  document.querySelectorAll('[aria-label*="emoji" i],[class*="emoji" i]').forEach(el=>{
+    if(!isOurBuddy(el) && isCorner(el)) el.remove();
+  });
+})();
+</script>
 
 </body>
 </html>
